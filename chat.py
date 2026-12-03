@@ -409,7 +409,7 @@ while True:
         recognized, message = handle_cloud_learning_command(user_input)
         if recognized:
             if message:
-                print("\\nSol AI:", message)
+                print("\nSol AI:", message)
             continue
 
         recognized, message = handle_learning_command(user_input, learner)

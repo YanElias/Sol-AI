@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sol AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #101010;
+    --panel: #171717;
+    --panel2: #202020;
+    --border: #292929;
+    --yellow: #ffd633;
+    --text: #f5f5f5;
+    --muted: #929292;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app {
+    height: 100vh;
+    display: flex;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 265px;
+    background: #151515;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 30px;
+}
+
+.logo {
+    width: 39px;
+    height: 39px;
+    background: var(--yellow);
+    border-radius: 13px;
+    color: #171717;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.brand-name span {
+    color: var(--yellow);
+}
+
+.new-chat {
+    background: var(--yellow);
+    color: #171717;
+    border: 0;
+    padding: 13px;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.new-chat:hover {
+    background: #ffe575;
+    transform: translateY(-1px);
+}
+
+.section-label {
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin: 30px 9px 13px;
+}
+
+.history-item {
+    padding: 12px;
+    border-radius: 9px;
+    color: #aaa;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.history-item:hover,
+.history-item.active {
+    background: #252525;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.model-card {
+    background: #202020;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.model-title {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.model-status {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin-top: 10px;
+    color: #aaa;
+    font-size: 10px;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    background: #77d69a;
+    border-radius: 50%;
+    box-shadow: 0 0 9px #77d69a66;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 68px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.top-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.version {
+    font-size: 10px;
+    color: var(--yellow);
+    background: #ffd63316;
+    border: 1px solid #ffd63335;
+    padding: 6px 9px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon-button {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: white;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #161616;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+/* CHAT */
+
+.chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 35px 20px;
+}
+
+.chat-content {
+    max-width: 760px;
+    margin: auto;
+}
+
+.welcome {
+    min-height: 57vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    animation: appear .6s ease;
+}
+
+.sun-icon {
+    width: 76px;
+    height: 76px;
+    background: var(--yellow);
+    color: #171717;
+    border-radius: 25px;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    box-shadow: 0 0 70px #ffd63320;
+    margin-bottom: 27px;
+}
+
+.welcome h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: -2px;
+    font-weight: 800;
+}
+
+.welcome h1 span {
+    color: var(--yellow);
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.7;
+}
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-top: 38px;
+}
+
+.suggestion {
+    text-align: left;
+    background: #191919;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.suggestion:hover {
+    border-color: var(--yellow);
+    background: #222;
+    transform: translateY(-2px);
+}
+
+.suggestion strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.suggestion span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* MESSAGES */
+
+.message {
+    margin: 20px 0;
+    animation: appear .3s ease;
+}
+
+.message.user {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.bubble {
+    max-width: 85%;
+    padding: 14px 17px;
+    border-radius: 15px;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.user .bubble {
+    background: #ffd633;
+    color: #171717;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-message {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.mini-logo {
+    flex-shrink: 0;
+    width: 31px;
+    height: 31px;
+    background: var(--yellow);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: #171717;
+}
+
+.ai-message .bubble {
+    background: #1b1b1b;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+/* INPUT */
+
+.composer-area {
+    padding: 15px 20px 22px;
+}
+
+.composer {
+    max-width: 760px;
+    margin: auto;
+    background: #1b1b1b;
+    border: 1px solid #353535;
+    border-radius: 16px;
+    padding: 13px 14px;
+    transition: .2s;
+}
+
+.composer:focus-within {
+    border-color: #b89a2c;
+    box-shadow: 0 0 0 3px #ffd6330c;
+}
+
+.composer textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: white;
+    resize: none;
+    min-height: 38px;
+    max-height: 110px;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 9px 4px;
+}
+
+.composer textarea::placeholder {
+    color: #777;
+}
+
+.composer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.composer-info {
+    color: #777;
+    font-size: 10px;
+}
+
+.send {
+    background: var(--yellow);
+    color: #171717;
+    border: none;
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.send:hover {
+    background: #ffe575;
+}
+
+.disclaimer {
+    text-align: center;
+    color: #666;
+    font-size: 9px;
+    margin-top: 13px;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        display: none;
+    }
+
+    .topbar {
+        padding: 0 17px;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .chat {
+        padding: 20px 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">☀</div>
+            <div class="brand-name">Sol <span>AI</span></div>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">＋ Nova conversa</button>
+
+        <div class="section-label">CONVERSAS</div>
+
+        <div class="history-item active">☀ Primeira conversa</div>
+        <div class="history-item">◷ Conversa de teste</div>
+
+        <div class="sidebar-bottom">
+            <div class="model-card">
+                <div class="model-title">Sol AI Local</div>
+                <div class="model-status">
+                    <div class="dot"></div>
+                    Modelo disponível
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="top-title">
+                Conversa
+                <span class="version">PREVIEW 0.1</span>
+            </div>
+
+            <div class="top-right">
+                <button class="icon-button" title="Configurações" onclick="settings()">⚙</button>
+                <div class="avatar">Y</div>
+            </div>
+        </header>
+
+        <section class="chat" id="chat">
+            <div class="chat-content" id="messages">
+
+                <div class="welcome" id="welcome">
+                    <div class="sun-icon">☀</div>
+
+                    <h1>Olá, <span>Yan.</span></h1>
+
+                    <p>
+                        Eu sou a Sol AI.<br>
+                        Sua inteligência artificial local.
+                    </p>
+
+                    <div class="suggestions">
+                        <button class="suggestion" onclick="suggest('O que é tecnologia?')">
+                            <strong>⌘ Tecnologia</strong>
+                            <span>Vamos falar sobre tecnologia?</span>
+                        </button>
+
+                        <button class="suggestion" onclick="suggest('O que é inteligência artificial?')">
+                            <strong>✧ Inteligência artificial</strong>
+                            <span>Como funciona uma IA?</span>
+                        </button>
+
+                        <button class="suggestion" onclick="suggest('Me conte uma curiosidade!')">
+                            <strong>◈ Curiosidades</strong>
+                            <span>Descubra algo interessante.</span>
+                        </button>
+
+                        <button class="suggestion" onclick="suggest('Olá, Sol AI!')">
+                            <strong>☀ Conhecer a Sol</strong>
+                            <span>Vamos começar uma conversa.</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="composer-area">
+            <div class="composer">
+                <textarea id="input" placeholder="Converse com a Sol AI..." rows="1"></textarea>
+
+                <div class="composer-bottom">
+                    <span class="composer-info">☀ Sol AI · Local</span>
+                    <button class="send" onclick="sendMessage()">↑</button>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                Sol AI pode cometer erros. Esta é uma demonstração visual.
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+const input = document.getElementById("input");
+const messages = document.getElementById("messages");
+
+function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+
+    if (type === "user") {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
+        message.appendChild(bubble);
+    } else {
+        message.className = "message ai-message";
+
+        const logo = document.createElement("div");
+        logo.className = "mini-logo";
+        logo.textContent = "☀";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
+
+        message.append(logo, bubble);
+    }
+
+    messages.appendChild(message);
+    document.getElementById("chat").scrollTop =
+        document.getElementById("chat").scrollHeight;
+}
+
+function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+
+    addMessage(text, "user");
+    input.value = "";
+
+    setTimeout(() => {
+        addMessage(
+            "Esta é apenas uma prévia visual! A conexão com o cérebro Python da Sol AI será adicionada depois. ☀️",
+            "ai"
+        );
+    }, 600);
+}
+
+function suggest(text) {
+    input.value = text;
+    sendMessage();
+}
+
+function newChat() {
+    messages.innerHTML = `
+        <div class="welcome" id="welcome">
+            <div class="sun-icon">☀</div>
+            <h1>Olá, <span>Yan.</span></h1>
+            <p>Eu sou a Sol AI.<br>Sua inteligência artificial local.</p>
+            <div class="suggestions">
+                <button class="suggestion" onclick="suggest('O que é tecnologia?')">
+                    <strong>⌘ Tecnologia</strong>
+                    <span>Vamos falar sobre tecnologia?</span>
+                </button>
+                <button class="suggestion" onclick="suggest('Olá, Sol AI!')">
+                    <strong>☀ Conhecer a Sol</strong>
+                    <span>Vamos começar uma conversa.</span>
+                </button>
+            </div>
+        </div>`;
+}
+
+function settings() {
+    alert("Configurações da Sol AI estarão disponíveis em uma próxima versão!");
+}
+
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 110) + "px";
+});
+</script>
+</body>
+</html>

@@ -156,6 +156,12 @@ Comandos de aprendizado:
   /ensinar pergunta => resposta
       Ensina uma resposta à Sol.
 
+  /ensinar pesquisar: assunto
+      Pesquisa na Wikipédia e salva documentos no Supabase.
+
+  /ensinar status | fontes | pausar | continuar | ajuda
+      Controla e acompanha as pesquisas na nuvem.
+
   /memorias
       Mostra tudo que foi ensinado.
 

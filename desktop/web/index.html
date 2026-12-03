@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151611">
+  <title>Sol AI Desktop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">☀</div><div><strong>SOL AI</strong><span>DESKTOP</span></div></div>
+      <div class="side-label">ESPAÇO DE TRABALHO</div>
+      <button class="nav-item active" id="nav-chat"><span>◉</span> Conversar</button>
+      <button class="nav-item" id="nav-screen"><span>▧</span> Captura de tela</button>
+      <div class="sidebar-bottom">
+        <div class="connection"><i id="connection-dot"></i><span id="connection-label">Conectando ao agente</span></div>
+        <div class="version">SOL DESKTOP · 0.1.0</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">ASSISTENTE LOCAL</span><h1 id="page-title">Conversa</h1></div>
+        <div class="top-actions"><span class="local-pill"><i></i> SOMENTE NESTE PC</span><button class="icon-button" id="refresh-status" title="Atualizar status">↻</button></div>
+      </header>
+      <section class="chat-view" id="chat-view">
+        <div class="welcome" id="welcome">
+          <div class="sun-large">☀</div><p class="eyebrow">OLÁ, EU SOU A SOL</p>
+          <h2>Vamos construir<br><em>algo incrível.</em></h2>
+          <p class="welcome-copy">Estou conectada ao mecanismo de conversa do seu projeto Sol AI. Envie uma mensagem para começar.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Oi, Sol! Apresente-se.">Apresente-se <span>↗</span></button>
+            <button class="suggestion" data-prompt="/ensinar ajuda">Ver comandos de aprendizado <span>↗</span></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <form class="composer" id="chat-form">
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Converse com a Sol..." aria-label="Mensagem para Sol"></textarea>
+          <div class="composer-footer"><span>Enter para enviar · Shift + Enter para nova linha</span><button class="send-button" id="send-button" type="submit"><span>Enviar</span><b>↑</b></button></div>
+        </form>
+      </section>
+      <section class="screen-view hidden" id="screen-view">
+        <div class="screen-heading"><div><p class="eyebrow">VISÃO DO COMPUTADOR</p><h2>Captura de tela</h2><p>Sol só captura a tela quando você aperta o botão abaixo.</p></div><button class="primary-button" id="capture-button">▣ Capturar agora</button></div>
+        <div class="screen-frame"><div class="screen-placeholder"><span>▧</span><strong>Nenhuma captura ainda</strong><small>A imagem da sua área de trabalho aparecerá aqui.</small></div><img id="screen-image" class="hidden" alt="Captura da tela do computador"></div>
+        <p class="screen-note" id="screen-note">A captura fica nesta sessão local e não é enviada automaticamente para a nuvem.</p>
+      </section>
+      <footer class="statusbar"><span id="model-status">Verificando modelo...</span><span>BigLinux · localhost</span></footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

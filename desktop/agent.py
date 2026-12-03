@@ -260,7 +260,11 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     if not WEB.is_dir():
         raise SystemExit("Pasta desktop/web não encontrada.")
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:
+        # If the default port is occupied, let Linux choose an available local port.
+        server = ThreadingHTTPServer((HOST, 0), Handler)
     server.daemon_threads = True
     print(f"SOL_DESKTOP_READY|http://{HOST}:{server.server_port}/?token={TOKEN}", flush=True)
     try:

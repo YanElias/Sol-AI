@@ -1,9 +1,12 @@
 
 from pathlib import Path
+import subprocess
+import sys
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
 from user_learning import UserLearning, handle_learning_command
+from supabase_client import SolKnowledge
 
 learner = UserLearning()
 
@@ -255,6 +258,126 @@ def generate(prompt, max_new_tokens=MAX_NEW_TOKENS):
     return decode(generated)
 
 
+
+# ============================================================
+# PESQUISA NA NUVEM — SUPABASE
+# ============================================================
+
+def start_cloud_research(topic):
+    topic = topic.strip()
+    if not topic:
+        return "Use: /ensinar pesquisar: assunto"
+    if len(topic) > 300:
+        return "O assunto pode ter no máximo 300 caracteres."
+
+    try:
+        db = SolKnowledge()
+        job = db.create_research_job(topic, pages=5)
+        if not job:
+            return "Não consegui criar a tarefa no Supabase."
+
+        log_dir = BASE / "data" / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_file = (log_dir / f"research-{job['id']}.log").open("a", encoding="utf-8")
+
+        try:
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(BASE / "sol_internet.py"),
+                    "--job-id", str(job["id"]),
+                    "--pages", "5"
+                ],
+                cwd=BASE,
+                stdin=subprocess.DEVNULL,
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
+                start_new_session=True
+            )
+        finally:
+            log_file.close()
+
+        return (
+            f"Pesquisa iniciada!\nAssunto: {topic}\n"
+            f"ID: {job['id']}\n"
+            "Vou guardar os documentos diretamente no Supabase. "
+            "Use /ensinar status para acompanhar."
+        )
+    except Exception as error:
+        return f"Não consegui iniciar a pesquisa: {error}"
+
+
+def handle_cloud_learning_command(text):
+    command = text.strip()
+    lower = command.lower()
+
+    if lower.startswith("/ensinar pesquisar:"):
+        topic = command.split(":", 1)[1].strip()
+        return True, start_cloud_research(topic)
+
+    if lower == "/ensinar status":
+        try:
+            jobs = SolKnowledge().latest_jobs()
+            if not jobs:
+                return True, "Ainda não há pesquisas registradas."
+            lines = ["PESQUISAS DA SOL — SUPABASE"]
+            for job in jobs:
+                query = job.get("query") or "(sem assunto)"
+                lines.append(
+                    f"\n[{job['status'].upper()}] {query}\n"
+                    f"ID: {job['id']}\n"
+                    f"Artigos: {job['pages_fetched']}/{job['pages_discovered']} | "
+                    f"Documentos novos: {job['documents_saved']} | "
+                    f"Trechos: {job['chunks_saved']}"
+                )
+                if job.get("error_message"):
+                    lines.append(f"Erro: {job['error_message']}")
+            return True, "\n".join(lines)
+        except Exception as error:
+            return True, f"Erro ao consultar pesquisas: {error}"
+
+    if lower == "/ensinar fontes":
+        try:
+            sources = SolKnowledge().list_sources()
+            if not sources:
+                return True, "Ainda não há fontes cadastradas."
+            lines = ["FONTES CADASTRADAS"]
+            for source in sources:
+                state = "ativa" if source["enabled"] else "desativada"
+                lines.append(
+                    f"\n• {source['name']} ({source.get('domain') or 'sem domínio'})"
+                    f"\n  Política: {source['crawl_policy']} | {state}"
+                )
+            return True, "\n".join(lines)
+        except Exception as error:
+            return True, f"Erro ao listar fontes: {error}"
+
+    if lower == "/ensinar pausar":
+        try:
+            db = SolKnowledge()
+            jobs = db.latest_jobs(limit=20)
+            job = next((item for item in jobs if item["status"] in ("running", "queued")), None)
+            if not job:
+                return True, "Não encontrei nenhuma pesquisa ativa para pausar."
+            db.update_job(job["id"], status="paused")
+            return True, f"Pesquisa pausada: {job.get('query') or job['id']}"
+        except Exception as error:
+            return True, f"Não consegui pausar: {error}"
+
+    if lower == "/ensinar continuar":
+        try:
+            db = SolKnowledge()
+            jobs = db.latest_jobs(limit=20)
+            job = next((item for item in jobs if item["status"] == "paused"), None)
+            if not job:
+                return True, "Não encontrei pesquisa pausada."
+            db.update_job(job["id"], status="running")
+            return True, f"Pesquisa retomada: {job.get('query') or job['id']}"
+        except Exception as error:
+            return True, f"Não consegui retomar: {error}"
+
+    return False, None
+
 # ============================================================
 # CHAT
 # ============================================================
@@ -283,6 +406,12 @@ while True:
             print("Histórico limpo!")
             continue
         
+        recognized, message = handle_cloud_learning_command(user_input)
+        if recognized:
+            if message:
+                print("\\nSol AI:", message)
+            continue
+
         recognized, message = handle_learning_command(user_input, learner)
 
         if recognized:

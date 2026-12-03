@@ -311,6 +311,16 @@ def handle_cloud_learning_command(text):
     command = text.strip()
     lower = command.lower()
 
+    if lower == "/ensinar ajuda":
+        return True, (
+            "COMANDOS DE APRENDIZADO NA NUVEM\\n"
+            "/ensinar pesquisar: assunto — inicia uma pesquisa (5 páginas)\\n"
+            "/ensinar status — mostra o andamento das pesquisas\\n"
+            "/ensinar fontes — lista as fontes cadastradas\\n"
+            "/ensinar pausar — pausa a pesquisa ativa\\n"
+            "/ensinar continuar — retoma uma pesquisa pausada"
+        )
+
     if lower.startswith("/ensinar pesquisar:"):
         topic = command.split(":", 1)[1].strip()
         return True, start_cloud_research(topic)

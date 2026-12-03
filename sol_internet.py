@@ -1,256 +1,201 @@
-
-from pathlib import Path
-from urllib.request import Request, urlopen
 from urllib.parse import urlencode, quote
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 import argparse
+import hashlib
 import json
 import re
+import sys
 import time
-import unicodedata
 
-# ============================================================
-# SOL INTERNET LEARNING ENGINE — SILE 1.0
-# Fonte inicial: Wikipédia em português
-# ============================================================
-
-BASE = Path(__file__).resolve().parent
-RAW = BASE / "data" / "raw" / "internet" / "wikipedia"
+from supabase_client import SolKnowledge
 
 API = "https://pt.wikipedia.org/w/api.php"
-
-USER_AGENT = (
-    "SolAI-SILE/1.0 "
-    "(https://github.com/YanElias; educational project)"
-)
-
-DEFAULT_TOPICS = [
-    "língua portuguesa",
-    "programação Python",
-    "matemática",
-    "astronomia",
-    "biologia",
-    "história do Brasil",
-    "geografia",
-    "física"
-]
-
-DELAY = 2.0
-MAX_RETRIES = 4
+USER_AGENT = "SolAI-Research/2.0 (educational project; https://github.com/YanElias/Sol-AI)"
+DELAY = 1.5
+RETRIES = 4
+CHUNK_SIZE = 2200
+CHUNK_OVERLAP = 200
 
 
-def clean_text(text):
-    text = text.replace("\ufeff", "")
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"\[[0-9]+\]", "", text)
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
-
-
-def slugify(text):
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(
-        char for char in text
-        if not unicodedata.combining(char)
-    )
-    text = re.sub(r"[^a-zA-Z0-9]+", "-", text)
-    return text.strip("-").lower()[:100]
+def clean_text(value):
+    value = value.replace("\ufeff", "").replace("\r\n", "\n").replace("\r", "\n")
+    value = re.sub(r"\[[0-9]+\]", "", value)
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\n{3,}", "\n\n", value)
+    return value.strip()
 
 
 def api_request(params):
     params = dict(params)
-    params["format"] = "json"
-    params["maxlag"] = "5"
-
-    url = API + "?" + urlencode(params)
-
+    params.update({"format": "json", "maxlag": "5"})
     request = Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json"
-        }
+        API + "?" + urlencode(params),
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
     )
-
-    for attempt in range(MAX_RETRIES):
+    for attempt in range(RETRIES):
         try:
             with urlopen(request, timeout=30) as response:
                 data = json.loads(response.read().decode("utf-8"))
-
             time.sleep(DELAY)
             return data
-
         except HTTPError as error:
-            wait = error.headers.get("Retry-After")
-
             if error.code not in (429, 503):
                 raise
-
-            seconds = float(wait) if wait else 5 * (attempt + 1)
-
-            print(f"Servidor pediu pausa: {seconds:.0f}s")
-            time.sleep(seconds)
-
-        except (URLError, TimeoutError) as error:
-            print(f"Erro de conexão: {error}")
-            time.sleep(5 * (attempt + 1))
-
-    raise RuntimeError("Não foi possível acessar a API.")
+            wait = error.headers.get("Retry-After")
+            time.sleep(float(wait) if wait else 4 * (attempt + 1))
+        except (URLError, TimeoutError):
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError("A API da Wikipédia não respondeu após várias tentativas.")
 
 
-def search_articles(topic, limit):
-    print(f"\n🔎 Pesquisando: {topic}")
+def split_chunks(text):
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = min(start + CHUNK_SIZE, len(text))
+        if end < len(text):
+            boundary = text.rfind("\n", start + CHUNK_SIZE // 2, end)
+            if boundary > start:
+                end = boundary
+        piece = text[start:end].strip()
+        if piece:
+            chunks.append(piece)
+        if end >= len(text):
+            break
+        start = max(end - CHUNK_OVERLAP, start + 1)
+    return chunks
 
+
+def search_titles(topic, limit):
     result = api_request({
-        "action": "query",
-        "list": "search",
-        "srsearch": topic,
-        "srnamespace": 0,
-        "srlimit": min(limit, 50),
-        "utf8": 1
+        "action": "query", "list": "search", "srsearch": topic,
+        "srnamespace": 0, "srlimit": min(limit, 50), "utf8": 1
     })
-
-    return [
-        item["title"]
-        for item in result.get("query", {}).get("search", [])
-    ]
+    return [item["title"] for item in result.get("query", {}).get("search", [])]
 
 
-def download_articles(titles):
+def fetch_pages(titles):
     if not titles:
         return []
-
     result = api_request({
-        "action": "query",
-        "prop": "extracts",
-        "explaintext": 1,
-        "exchars": 12000,
-        "redirects": 1,
-        "titles": "|".join(titles)
+        "action": "query", "prop": "extracts|info",
+        "explaintext": 1, "exchars": 18000, "inprop": "url",
+        "redirects": 1, "titles": "|".join(titles)
     })
-
     pages = result.get("query", {}).get("pages", {})
-    if isinstance(pages, dict):
-        pages = list(pages.values())
-
-    return pages
+    return list(pages.values()) if isinstance(pages, dict) else pages
 
 
-def save_article(page):
-    title = page.get("title", "sem-titulo")
-    content = clean_text(page.get("extract", ""))
+def wait_while_paused(db, job_id):
+    while True:
+        job = db.get_job(job_id)
+        if not job or job["status"] in ("cancelled", "failed"):
+            return False
+        if job["status"] != "paused":
+            return True
+        print("Pesquisa pausada; aguardando retomada...", flush=True)
+        time.sleep(5)
 
-    if len(content) < 500:
-        print(f"  Ignorado (texto curto): {title}")
-        return False
 
-    RAW.mkdir(parents=True, exist_ok=True)
+def run_research(job_id, pages_per_topic):
+    db = SolKnowledge()
+    job = db.get_job(job_id)
+    if not job:
+        raise RuntimeError("Job não encontrado no Supabase.")
+    topic = (job.get("query") or "").strip()
+    if not topic:
+        raise RuntimeError("A pesquisa está sem assunto.")
 
-    filename = slugify(title) or "artigo"
-    text_path = RAW / f"{filename}.txt"
-    metadata_path = RAW / f"{filename}.source.json"
+    if not wait_while_paused(db, job_id):
+        return
+    db.update_job(job_id, status="running",
+                  started_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                  error_message=None)
 
-    url = (
-        "https://pt.wikipedia.org/wiki/"
-        + quote(title.replace(" ", "_"))
-    )
+    source_id = db.get_or_create_wikipedia_source()
+    discovered = fetched = documents = chunks_saved = 0
 
-    text_path.write_text(content, encoding="utf-8")
+    try:
+        print(f"Pesquisando: {topic}", flush=True)
+        titles = search_titles(topic, pages_per_topic)
+        discovered = len(titles)
+        db.update_job(job_id, pages_discovered=discovered)
 
-    metadata = {
-        "title": title,
-        "url": url,
-        "source": "Wikipédia em português",
-        "license": "CC BY-SA 4.0 / termos aplicáveis à página",
-        "retrieved_at": time.strftime(
-            "%Y-%m-%dT%H:%M:%S%z"
-        ),
-        "attribution": (
-            "Consulte a página original para autores, "
-            "histórico e condições de reutilização."
+        for offset in range(0, len(titles), 5):
+            if not wait_while_paused(db, job_id):
+                return
+            for page in fetch_pages(titles[offset:offset + 5]):
+                if not wait_while_paused(db, job_id):
+                    return
+                title = page.get("title", "Sem título")
+                content = clean_text(page.get("extract", ""))
+                page_url = page.get("fullurl") or (
+                    "https://pt.wikipedia.org/wiki/" + quote(title.replace(" ", "_"))
+                )
+                if len(content) < 400:
+                    continue
+
+                fetched += 1
+                digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+                if not db.document_exists(digest):
+                    metadata = {
+                        "source_name": "Wikipédia em português",
+                        "license": "CC BY-SA 4.0; confira atribuição na página original",
+                        "attribution_url": page_url,
+                        "retrieved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        "collection_engine": "Sol Internet Learning Engine 2.0"
+                    }
+                    saved = db.save_document(
+                        source_id, page_url, title, content, digest, metadata
+                    )
+                    if saved:
+                        documents += 1
+                        chunks_saved += db.save_chunks(
+                            saved["id"], split_chunks(content)
+                        )
+                    print(f"Salvo na nuvem: {title}", flush=True)
+                else:
+                    print(f"Duplicado ignorado: {title}", flush=True)
+
+                db.update_job(
+                    job_id, pages_fetched=fetched,
+                    documents_saved=documents, chunks_saved=chunks_saved
+                )
+
+        db.update_job(
+            job_id, status="completed", pages_discovered=discovered,
+            pages_fetched=fetched, documents_saved=documents,
+            chunks_saved=chunks_saved,
+            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         )
-    }
-
-    metadata_path.write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
-
-    print(f"  ✓ {title} ({len(content):,} caracteres)")
-    return True
+        print("Pesquisa concluída.", flush=True)
+    except Exception as error:
+        db.update_job(
+            job_id, status="failed", pages_discovered=discovered,
+            pages_fetched=fetched, documents_saved=documents,
+            chunks_saved=chunks_saved, error_message=str(error)[:2000],
+            finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        )
+        raise
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Sol Internet Learning Engine"
-    )
-
-    parser.add_argument(
-        "--pages",
-        type=int,
-        default=5,
-        help="Quantidade máxima de artigos por assunto"
-    )
-
-    parser.add_argument(
-        "--query",
-        action="append",
-        help="Assunto adicional para pesquisar"
-    )
-
+    parser = argparse.ArgumentParser(description="Sol Internet Learning Engine 2.0")
+    parser.add_argument("--job-id", required=True)
+    parser.add_argument("--pages", type=int, default=5)
     args = parser.parse_args()
-
-    if args.pages < 1 or args.pages > 50:
-        parser.error("--pages precisa estar entre 1 e 50")
-
-    topics = args.query if args.query else DEFAULT_TOPICS
-
-    RAW.mkdir(parents=True, exist_ok=True)
-
-    print("☀️ SOL INTERNET LEARNING ENGINE 1.0")
-    print("=" * 45)
-    print(f"Assuntos: {len(topics)}")
-    print(f"Máximo de artigos por assunto: {args.pages}")
-    print(f"Destino: {RAW}")
-    print("=" * 45)
-
-    downloaded = 0
-    failed = 0
-
-    for topic in topics:
-        try:
-            titles = search_articles(topic, args.pages)
-
-            print(f"Artigos encontrados: {len(titles)}")
-
-            # Consultas em pequenos grupos.
-            for start in range(0, len(titles), 5):
-                batch = titles[start:start + 5]
-                pages = download_articles(batch)
-
-                for page in pages:
-                    try:
-                        if save_article(page):
-                            downloaded += 1
-                    except Exception as error:
-                        print(f"  Erro salvando artigo: {error}")
-                        failed += 1
-
-        except Exception as error:
-            print(f"Erro no assunto '{topic}': {error}")
-            failed += 1
-
-    print("\n" + "=" * 45)
-    print("COLETA CONCLUÍDA!")
-    print(f"Artigos salvos: {downloaded}")
-    print(f"Erros: {failed}")
-    print(f"Arquivos em: {RAW}")
-    print("=" * 45)
-
-    print("\nAgora execute:")
-    print("python prepare_corpus.py")
+    if not 1 <= args.pages <= 50:
+        parser.error("--pages deve ficar entre 1 e 50.")
+    run_research(args.job_id, args.pages)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Worker interrompido.", file=sys.stderr)
+        raise SystemExit(130)
+    except Exception as error:
+        print(f"Falha na pesquisa: {error}", file=sys.stderr)
+        raise SystemExit(1)

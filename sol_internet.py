@@ -113,10 +113,10 @@ def run_research(job_id, pages_per_topic):
                   started_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                   error_message=None)
 
-    source_id = db.get_or_create_wikipedia_source()
     discovered = fetched = documents = chunks_saved = 0
 
     try:
+        source_id = db.get_or_create_wikipedia_source()
         print(f"Pesquisando: {topic}", flush=True)
         titles = search_titles(topic, pages_per_topic)
         discovered = len(titles)

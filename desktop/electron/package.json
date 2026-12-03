@@ -1,0 +1,9 @@
+{
+  "name": "sol-ai-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplicativo desktop local para Sol AI",
+  "main": "main.js",
+  "scripts": {"start": "electron ."},
+  "devDependencies": {"electron": "^38.0.0"}
+}

@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 data/
 models/
+
+desktop/electron/node_modules/
+desktop/electron/dist/

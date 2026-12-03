@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESKTOP="$ROOT/desktop"
 
 if [[ -x "$ROOT/.venv/bin/python" ]]; then
   export SOL_PYTHON="$ROOT/.venv/bin/python"
 else
-  export SOL_PYTHON="\${PYTHON:-python3}"
+  export SOL_PYTHON="${PYTHON:-python3}"
 fi
 
 if [[ ! -d "$DESKTOP/electron/node_modules/electron" ]]; then

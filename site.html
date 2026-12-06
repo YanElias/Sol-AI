@@ -1,640 +1,169 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11110f">
 <title>Sol AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-:root {
-    --bg: #101010;
-    --panel: #171717;
-    --panel2: #202020;
-    --border: #292929;
-    --yellow: #ffd633;
-    --text: #f5f5f5;
-    --muted: #929292;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, sans-serif;
-    height: 100vh;
-    overflow: hidden;
-}
-
-.app {
-    height: 100vh;
-    display: flex;
-}
-
-/* SIDEBAR */
-
-.sidebar {
-    width: 265px;
-    background: #151515;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    padding: 22px 16px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 4px 8px 30px;
-}
-
-.logo {
-    width: 39px;
-    height: 39px;
-    background: var(--yellow);
-    border-radius: 13px;
-    color: #171717;
-    display: grid;
-    place-items: center;
-    font-size: 23px;
-    font-weight: 800;
-}
-
-.brand-name {
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -.7px;
-}
-
-.brand-name span {
-    color: var(--yellow);
-}
-
-.new-chat {
-    background: var(--yellow);
-    color: #171717;
-    border: 0;
-    padding: 13px;
-    border-radius: 11px;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.new-chat:hover {
-    background: #ffe575;
-    transform: translateY(-1px);
-}
-
-.section-label {
-    color: #777;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    margin: 30px 9px 13px;
-}
-
-.history-item {
-    padding: 12px;
-    border-radius: 9px;
-    color: #aaa;
-    font-size: 12px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.history-item:hover,
-.history-item.active {
-    background: #252525;
-    color: white;
-}
-
-.sidebar-bottom {
-    margin-top: auto;
-}
-
-.model-card {
-    background: #202020;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-}
-
-.model-title {
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.model-status {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    margin-top: 10px;
-    color: #aaa;
-    font-size: 10px;
-}
-
-.dot {
-    width: 7px;
-    height: 7px;
-    background: #77d69a;
-    border-radius: 50%;
-    box-shadow: 0 0 9px #77d69a66;
-}
-
-/* MAIN */
-
-.main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.topbar {
-    height: 68px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 30px;
-}
-
-.top-title {
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.version {
-    font-size: 10px;
-    color: var(--yellow);
-    background: #ffd63316;
-    border: 1px solid #ffd63335;
-    padding: 6px 9px;
-    border-radius: 20px;
-    margin-left: 8px;
-}
-
-.top-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.icon-button {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: white;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    cursor: pointer;
-}
-
-.avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--yellow);
-    color: #161616;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 12px;
-}
-
-/* CHAT */
-
-.chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 35px 20px;
-}
-
-.chat-content {
-    max-width: 760px;
-    margin: auto;
-}
-
-.welcome {
-    min-height: 57vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    animation: appear .6s ease;
-}
-
-.sun-icon {
-    width: 76px;
-    height: 76px;
-    background: var(--yellow);
-    color: #171717;
-    border-radius: 25px;
-    display: grid;
-    place-items: center;
-    font-size: 40px;
-    box-shadow: 0 0 70px #ffd63320;
-    margin-bottom: 27px;
-}
-
-.welcome h1 {
-    font-size: clamp(28px, 5vw, 42px);
-    letter-spacing: -2px;
-    font-weight: 800;
-}
-
-.welcome h1 span {
-    color: var(--yellow);
-}
-
-.welcome p {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 12px;
-    line-height: 1.7;
-}
-
-.suggestions {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    width: 100%;
-    margin-top: 38px;
-}
-
-.suggestion {
-    text-align: left;
-    background: #191919;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 15px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.suggestion:hover {
-    border-color: var(--yellow);
-    background: #222;
-    transform: translateY(-2px);
-}
-
-.suggestion strong {
-    display: block;
-    font-size: 12px;
-    margin-bottom: 6px;
-}
-
-.suggestion span {
-    color: var(--muted);
-    font-size: 10px;
-}
-
-/* MESSAGES */
-
-.message {
-    margin: 20px 0;
-    animation: appear .3s ease;
-}
-
-.message.user {
-    display: flex;
-    justify-content: flex-end;
-}
-
-.bubble {
-    max-width: 85%;
-    padding: 14px 17px;
-    border-radius: 15px;
-    font-size: 13px;
-    line-height: 1.7;
-    white-space: pre-wrap;
-}
-
-.user .bubble {
-    background: #ffd633;
-    color: #171717;
-    border-bottom-right-radius: 4px;
-}
-
-.ai-message {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-}
-
-.mini-logo {
-    flex-shrink: 0;
-    width: 31px;
-    height: 31px;
-    background: var(--yellow);
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    color: #171717;
-}
-
-.ai-message .bubble {
-    background: #1b1b1b;
-    border: 1px solid var(--border);
-    border-bottom-left-radius: 4px;
-}
-
-/* INPUT */
-
-.composer-area {
-    padding: 15px 20px 22px;
-}
-
-.composer {
-    max-width: 760px;
-    margin: auto;
-    background: #1b1b1b;
-    border: 1px solid #353535;
-    border-radius: 16px;
-    padding: 13px 14px;
-    transition: .2s;
-}
-
-.composer:focus-within {
-    border-color: #b89a2c;
-    box-shadow: 0 0 0 3px #ffd6330c;
-}
-
-.composer textarea {
-    width: 100%;
-    background: transparent;
-    border: 0;
-    outline: none;
-    color: white;
-    resize: none;
-    min-height: 38px;
-    max-height: 110px;
-    font-family: inherit;
-    font-size: 13px;
-    padding: 9px 4px;
-}
-
-.composer textarea::placeholder {
-    color: #777;
-}
-
-.composer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 8px;
-}
-
-.composer-info {
-    color: #777;
-    font-size: 10px;
-}
-
-.send {
-    background: var(--yellow);
-    color: #171717;
-    border: none;
-    border-radius: 10px;
-    width: 36px;
-    height: 36px;
-    font-size: 18px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.send:hover {
-    background: #ffe575;
-}
-
-.disclaimer {
-    text-align: center;
-    color: #666;
-    font-size: 9px;
-    margin-top: 13px;
-}
-
-@keyframes appear {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@media(max-width: 650px) {
-    .sidebar {
-        display: none;
-    }
-
-    .topbar {
-        padding: 0 17px;
-    }
-
-    .suggestions {
-        grid-template-columns: 1fr;
-    }
-
-    .chat {
-        padding: 20px 15px;
-    }
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#11110f;--panel:#191916;--panel2:#22221e;--line:#303027;--yellow:#ffd633;--text:#f7f5ed;--muted:#99978d;--green:#83d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden}button,input,textarea{font:inherit}button{cursor:pointer}
+.app{height:100vh;display:flex}.sidebar{width:260px;background:#151512;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 15px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 27px}.logo{width:39px;height:39px;border-radius:13px;background:var(--yellow);display:grid;place-items:center;color:#171713;font-size:24px}.brand-name{font-size:19px;font-weight:800;letter-spacing:-.7px}.brand-name span{color:var(--yellow)}
+.primary{border:0;background:var(--yellow);color:#171713;border-radius:11px;padding:12px;font-weight:800}.primary:hover,.send:hover{background:#ffe477}.section{font-size:10px;color:#77766c;font-weight:800;letter-spacing:1.3px;margin:28px 9px 10px}.history{display:flex;flex-direction:column;gap:4px;overflow:auto}.history-item{width:100%;text-align:left;border:0;background:transparent;color:#aaa99f;padding:11px;border-radius:9px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-item:hover,.history-item.active{background:#262620;color:white}.side-bottom{margin-top:auto}.account-card{background:#20201b;border:1px solid var(--line);border-radius:12px;padding:12px}.account-line{display:flex;align-items:center;gap:8px;font-size:11px}.status-dot{width:7px;height:7px;background:var(--green);border-radius:50%}.account-email{color:var(--muted);font-size:10px;margin-top:7px;overflow:hidden;text-overflow:ellipsis}.logout{background:none;border:0;color:var(--muted);font-size:11px;padding:10px 0 0}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 27px}.top-title{font-size:13px;font-weight:700}.cloud-tag{margin-left:9px;color:var(--yellow);background:#ffd63316;border:1px solid #ffd63335;border-radius:20px;padding:5px 8px;font-size:9px}.top-right{display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:var(--yellow);color:#171713;display:grid;place-items:center;font-weight:800}
+.chat{flex:1;overflow:auto;padding:30px 20px}.chat-content{max-width:780px;margin:auto}.welcome{min-height:57vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.sun{width:75px;height:75px;border-radius:25px;background:var(--yellow);color:#171713;display:grid;place-items:center;font-size:40px;margin-bottom:25px;box-shadow:0 0 65px #ffd63320}.welcome h1{font-size:clamp(28px,5vw,42px);letter-spacing:-2px;margin:0;font-weight:800}.welcome h1 span{color:var(--yellow)}.welcome p{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0}.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;margin-top:35px}.suggestion{background:#1b1b17;border:1px solid var(--line);border-radius:12px;padding:15px;text-align:left;color:var(--text)}.suggestion:hover{border-color:var(--yellow);transform:translateY(-1px)}.suggestion b{display:block;font-size:12px;margin-bottom:5px}.suggestion span{font-size:10px;color:var(--muted)}
+.message{margin:18px 0;display:flex;animation:appear .2s ease}.message.user{justify-content:flex-end}.bubble{max-width:86%;padding:13px 16px;border-radius:15px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:var(--yellow);color:#171713;border-bottom-right-radius:4px}.ai-message{gap:10px;align-items:flex-start}.mini-logo{flex-shrink:0;width:30px;height:30px;border-radius:10px;background:var(--yellow);color:#171713;display:grid;place-items:center}.ai-message .bubble{background:#1b1b17;border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer-area{padding:13px 20px 19px}.composer{max-width:780px;margin:auto;background:#1b1b17;border:1px solid #39392f;border-radius:16px;padding:12px 13px}.composer:focus-within{border-color:#ad922f;box-shadow:0 0 0 3px #ffd6330c}.composer textarea{width:100%;min-height:38px;max-height:120px;resize:none;background:transparent;border:0;outline:0;color:white;font-size:13px;padding:8px 4px}.composer textarea::placeholder{color:#777}.composer-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:7px}.composer-actions{display:flex;align-items:center;gap:12px}.attach{font-size:11px;color:var(--muted);cursor:pointer}.attach:hover{color:var(--yellow)}.send{width:36px;height:36px;border:0;border-radius:10px;background:var(--yellow);color:#171713;font-size:19px;font-weight:800}.hint{text-align:center;color:#66645c;font-size:9px;margin-top:11px}.file-chip{font-size:10px;color:var(--yellow);margin:4px 4px 0}
+.auth-screen{position:fixed;inset:0;background:#0e0e0deF;backdrop-filter:blur(12px);z-index:10;display:grid;place-items:center;padding:20px}.auth-card{width:min(420px,100%);background:#191916;border:1px solid #39392f;border-radius:20px;padding:27px;box-shadow:0 25px 100px #0009}.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}.auth-brand .logo{width:42px;height:42px}.auth-card h2{font-size:23px;margin:0 0 7px}.auth-card p{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 20px}.field{display:block;width:100%;background:#11110f;border:1px solid var(--line);border-radius:10px;padding:12px;color:white;outline:0;margin:9px 0;font-size:13px}.field:focus{border-color:#b69a32}.auth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.secondary{background:#282820;border:1px solid var(--line);color:white;border-radius:10px;padding:12px;font-size:12px;font-weight:700}.auth-status{min-height:18px;color:var(--yellow);font-size:11px;margin-top:12px;line-height:1.5}.hidden{display:none!important}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.sidebar{display:none}.topbar{padding:0 16px}.chat{padding:18px 13px}.suggestions{grid-template-columns:1fr}.composer-area{padding:10px 12px 15px}.bubble{max-width:92%}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="logo">☀</div>
-            <div class="brand-name">Sol <span>AI</span></div>
-        </div>
-
-        <button class="new-chat" onclick="newChat()">＋ Nova conversa</button>
-
-        <div class="section-label">CONVERSAS</div>
-
-        <div class="history-item active">☀ Primeira conversa</div>
-        <div class="history-item">◷ Conversa de teste</div>
-
-        <div class="sidebar-bottom">
-            <div class="model-card">
-                <div class="model-title">Sol AI Local</div>
-                <div class="model-status">
-                    <div class="dot"></div>
-                    Modelo disponível
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-            <div class="top-title">
-                Conversa
-                <span class="version">PREVIEW 0.1</span>
-            </div>
-
-            <div class="top-right">
-                <button class="icon-button" title="Configurações" onclick="settings()">⚙</button>
-                <div class="avatar">Y</div>
-            </div>
-        </header>
-
-        <section class="chat" id="chat">
-            <div class="chat-content" id="messages">
-
-                <div class="welcome" id="welcome">
-                    <div class="sun-icon">☀</div>
-
-                    <h1>Olá, <span>Yan.</span></h1>
-
-                    <p>
-                        Eu sou a Sol AI.<br>
-                        Sua inteligência artificial local.
-                    </p>
-
-                    <div class="suggestions">
-                        <button class="suggestion" onclick="suggest('O que é tecnologia?')">
-                            <strong>⌘ Tecnologia</strong>
-                            <span>Vamos falar sobre tecnologia?</span>
-                        </button>
-
-                        <button class="suggestion" onclick="suggest('O que é inteligência artificial?')">
-                            <strong>✧ Inteligência artificial</strong>
-                            <span>Como funciona uma IA?</span>
-                        </button>
-
-                        <button class="suggestion" onclick="suggest('Me conte uma curiosidade!')">
-                            <strong>◈ Curiosidades</strong>
-                            <span>Descubra algo interessante.</span>
-                        </button>
-
-                        <button class="suggestion" onclick="suggest('Olá, Sol AI!')">
-                            <strong>☀ Conhecer a Sol</strong>
-                            <span>Vamos começar uma conversa.</span>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <footer class="composer-area">
-            <div class="composer">
-                <textarea id="input" placeholder="Converse com a Sol AI..." rows="1"></textarea>
-
-                <div class="composer-bottom">
-                    <span class="composer-info">☀ Sol AI · Local</span>
-                    <button class="send" onclick="sendMessage()">↑</button>
-                </div>
-            </div>
-
-            <div class="disclaimer">
-                Sol AI pode cometer erros. Esta é uma demonstração visual.
-            </div>
-        </footer>
-
-    </main>
-</div>
-
+<aside class="sidebar">
+  <div class="brand"><div class="logo">☀️</div><div class="brand-name">Sol <span>AI</span></div></div>
+  <button class="primary" id="newChat">＋ Nova conversa</button>
+  <div class="section">SUAS CONVERSAS</div><div class="history" id="history"></div>
+  <div class="side-bottom"><div class="account-card"><div class="account-line"><span class="status-dot"></span><b>Sincronização na nuvem</b></div><div class="account-email" id="accountEmail">Conectando...</div><button class="logout" id="logout">Sair da conta</button></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-title">Sol AI <span class="cloud-tag">CLOUD SYNC</span></div><div class="top-right"><div class="avatar" id="avatar">☀️</div></div></header>
+<section class="chat" id="chat"><div class="chat-content" id="messages">
+<div class="welcome" id="welcome"><div class="sun">☀️</div><h1>Olá! Eu sou a <span>Sol.</span></h1><p>Suas conversas agora podem ficar salvas na nuvem.<br>Vamos construir coisas incríveis juntos.</p>
+<div class="suggestions">
+<button class="suggestion" data-prompt="Me ensine algo interessante sobre tecnologia."><b>⌘ Tecnologia</b><span>Descubra algo novo sobre tecnologia.</span></button>
+<button class="suggestion" data-prompt="Explique como funciona uma inteligência artificial."><b>✧ Inteligência artificial</b><span>Entenda como uma IA funciona.</span></button>
+<button class="suggestion" data-prompt="Me conte uma curiosidade científica!"><b>◈ Curiosidades</b><span>Uma descoberta interessante.</span></button>
+<button class="suggestion" data-prompt="Oi, Sol! Vamos começar uma conversa."><b>☀️ Conhecer a Sol</b><span>Comece uma conversa.</span></button>
+</div></div></div></section>
+<footer class="composer-area"><div class="composer"><textarea id="input" rows="1" placeholder="Escreva uma mensagem para salvar na sua nuvem..."></textarea><div id="fileName" class="file-chip"></div><div class="composer-bottom"><div class="composer-actions"><label class="attach" for="fileInput">＋ Anexar arquivo</label><input class="hidden" type="file" id="fileInput"><span class="hint" style="margin:0">Até 25 MB</span></div><button class="send" id="send">↑</button></div></div><div class="hint">As conversas e arquivos ficam privados na sua conta.</div></footer>
+</main></div>
+<div class="auth-screen" id="authScreen"><div class="auth-card">
+<div class="auth-brand"><div class="logo">☀️</div><div class="brand-name">Sol <span>AI</span></div></div>
+<h2>Entre na sua Sol</h2><p>Crie uma conta ou entre para manter suas conversas e arquivos sincronizados entre dispositivos.</p>
+<input class="field" id="email" type="email" autocomplete="email" placeholder="Seu e-mail">
+<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Sua senha (mínimo 6 caracteres)">
+<div class="auth-buttons"><button class="primary" id="signIn">Entrar</button><button class="secondary" id="signUp">Criar conta</button></div>
+<div class="auth-status" id="authStatus">Conectando ao Supabase...</div>
+</div></div>
 <script>
-const input = document.getElementById("input");
-const messages = document.getElementById("messages");
+(() => {
+  const SUPABASE_URL = "https://kfuuoyxtsudrtwrhvjmg.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Vd6GfIp00g1nXJoz-zhsgg_y2_kJ0Kz";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  let user = null, currentConversation = null, selectedFile = null, busy = false;
 
-function addMessage(text, type) {
-    const message = document.createElement("div");
-    message.className = "message " + type;
-
-    if (type === "user") {
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.textContent = text;
-        message.appendChild(bubble);
-    } else {
-        message.className = "message ai-message";
-
-        const logo = document.createElement("div");
-        logo.className = "mini-logo";
-        logo.textContent = "☀";
-
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.textContent = text;
-
-        message.append(logo, bubble);
+  function status(message, error=false) {
+    $("authStatus").textContent = message;
+    $("authStatus").style.color = error ? "#ff9b91" : "var(--yellow)";
+  }
+  function safeName(name) {
+    return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100) || "arquivo";
+  }
+  function scrollBottom(){ $("chat").scrollTop = $("chat").scrollHeight; }
+  function addMessage(content, role, attachments=[]) {
+    const wrap=document.createElement("div");
+    wrap.className=role==="user"?"message user":"message ai-message";
+    if(role!=="user"){const logo=document.createElement("div");logo.className="mini-logo";logo.textContent="☀️";wrap.appendChild(logo);}
+    const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=content;wrap.appendChild(bubble);
+    for(const file of attachments){const line=document.createElement("div");line.className="file-chip";line.textContent="📎 "+file.file_name;bubble.appendChild(document.createElement("br"));bubble.appendChild(line);}
+    $("messages").appendChild(wrap);scrollBottom();
+  }
+  function showWelcome(){
+    $("messages").innerHTML = '<div class="welcome" id="welcome"><div class="sun">☀️</div><h1>Olá! Eu sou a <span>Sol.</span></h1><p>Suas conversas agora podem ficar salvas na nuvem.<br>Vamos construir coisas incríveis juntos.</p><div class="suggestions"><button class="suggestion" data-prompt="Me ensine algo interessante sobre tecnologia."><b>⌘ Tecnologia</b><span>Descubra algo novo sobre tecnologia.</span></button><button class="suggestion" data-prompt="Explique como funciona uma inteligência artificial."><b>✧ Inteligência artificial</b><span>Entenda como uma IA funciona.</span></button><button class="suggestion" data-prompt="Me conte uma curiosidade científica!"><b>◈ Curiosidades</b><span>Uma descoberta interessante.</span></button><button class="suggestion" data-prompt="Oi, Sol! Vamos começar uma conversa."><b>☀️ Conhecer a Sol</b><span>Comece uma conversa.</span></button></div></div>';
+  }
+  async function refreshHistory(){
+    const {data,error}=await db.from("sol_conversations").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(40);
+    if(error) throw error;
+    $("history").innerHTML="";
+    for(const c of data||[]){
+      const b=document.createElement("button");b.className="history-item"+(c.id===currentConversation?" active":"");b.textContent=c.title||"Nova conversa";b.title=b.textContent;b.onclick=()=>openConversation(c.id);$("history").appendChild(b);
     }
-
-    messages.appendChild(message);
-    document.getElementById("chat").scrollTop =
-        document.getElementById("chat").scrollHeight;
-}
-
-function sendMessage() {
-    const text = input.value.trim();
-    if (!text) return;
-
-    const welcome = document.getElementById("welcome");
-    if (welcome) welcome.remove();
-
-    addMessage(text, "user");
-    input.value = "";
-
-    setTimeout(() => {
-        addMessage(
-            "Esta é apenas uma prévia visual! A conexão com o cérebro Python da Sol AI será adicionada depois. ☀️",
-            "ai"
-        );
-    }, 600);
-}
-
-function suggest(text) {
-    input.value = text;
-    sendMessage();
-}
-
-function newChat() {
-    messages.innerHTML = `
-        <div class="welcome" id="welcome">
-            <div class="sun-icon">☀</div>
-            <h1>Olá, <span>Yan.</span></h1>
-            <p>Eu sou a Sol AI.<br>Sua inteligência artificial local.</p>
-            <div class="suggestions">
-                <button class="suggestion" onclick="suggest('O que é tecnologia?')">
-                    <strong>⌘ Tecnologia</strong>
-                    <span>Vamos falar sobre tecnologia?</span>
-                </button>
-                <button class="suggestion" onclick="suggest('Olá, Sol AI!')">
-                    <strong>☀ Conhecer a Sol</strong>
-                    <span>Vamos começar uma conversa.</span>
-                </button>
-            </div>
-        </div>`;
-}
-
-function settings() {
-    alert("Configurações da Sol AI estarão disponíveis em uma próxima versão!");
-}
-
-input.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-    }
-});
-
-input.addEventListener("input", () => {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 110) + "px";
-});
+  }
+  async function createConversation(firstText){
+    const title=(firstText||"Nova conversa").replace(/\s+/g," ").slice(0,48)||"Nova conversa";
+    const {data,error}=await db.from("sol_conversations").insert({user_id:user.id,title,model:"sol-assistant"}).select("id").single();
+    if(error) throw error;
+    currentConversation=data.id;await refreshHistory();return data.id;
+  }
+  async function openConversation(id){
+    currentConversation=id;showWelcome();
+    const {data:rows,error}=await db.from("sol_messages").select("role,content,attachments,created_at").eq("conversation_id",id).order("created_at",{ascending:true});
+    if(error){alert("Não consegui abrir esta conversa: "+error.message);return;}
+    if(rows?.length){$("messages").innerHTML="";for(const m of rows)addMessage(m.content,m.role,m.attachments||[]);}
+    await refreshHistory();
+  }
+  async function uploadSelectedFile(){
+    if(!selectedFile)return null;
+    if(selectedFile.size>25*1024*1024)throw new Error("O arquivo ultrapassa o limite de 25 MB.");
+    const path=user.id+"/"+crypto.randomUUID()+"-"+safeName(selectedFile.name);
+    const {error:uploadError}=await db.storage.from("sol-files").upload(path,selectedFile,{upsert:false,contentType:selectedFile.type||"application/octet-stream"});
+    if(uploadError)throw uploadError;
+    const record={user_id:user.id,bucket_id:"sol-files",storage_path:path,file_name:selectedFile.name,mime_type:selectedFile.type||null,size_bytes:selectedFile.size};
+    const {data,error}=await db.from("sol_files").insert(record).select("id,file_name,bucket_id,storage_path,mime_type,size_bytes").single();
+    if(error){await db.storage.from("sol-files").remove([path]);throw error;}
+    selectedFile=null;$("fileInput").value="";$("fileName").textContent="";
+    return data;
+  }
+  async function sendMessage(){
+    const text=$("input").value.trim();
+    if((!text&&!selectedFile)||busy)return;
+    busy=true;$("send").disabled=true;
+    try{
+      if(!currentConversation)await createConversation(text||"Arquivo enviado");
+      const attachment=await uploadSelectedFile();
+      const attachments=attachment?[attachment]:[];
+      const content=text||(attachment?"Arquivo enviado: "+attachment.file_name:"");
+      const {error}=await db.from("sol_messages").insert({conversation_id:currentConversation,user_id:user.id,role:"user",content,attachments});
+      if(error)throw error;
+      $("input").value="";$("input").style.height="auto";
+      const welcome=$("welcome");if(welcome)welcome.remove();
+      addMessage(content,"user",attachments);
+      const {error:updateError}=await db.from("sol_conversations").update({updated_at:new Date().toISOString(),title:(content||"Nova conversa").slice(0,48)}).eq("id",currentConversation);
+      if(updateError)console.warn(updateError);
+      await refreshHistory();
+      addMessage("Sua mensagem foi salva com segurança na nuvem! O próximo passo é ligar esta interface ao modelo de IA local da Sol para que ela também possa responder e analisar os arquivos. ☀️","assistant");
+    }catch(error){alert("Não foi possível salvar: "+error.message);}
+    finally{busy=false;$("send").disabled=false;}
+  }
+  async function startSession(session){
+    user=session?.user||null;
+    if(!user){$("authScreen").classList.remove("hidden");return;}
+    $("authScreen").classList.add("hidden");$("accountEmail").textContent=user.email||"Conta conectada";$("avatar").textContent=(user.email||"S").charAt(0).toUpperCase();
+    try{await refreshHistory();}catch(error){alert("O banco recusou o acesso. Confira as configurações da Data API e as permissões: "+error.message);}
+  }
+  $("signIn").onclick=async()=>{
+    const email=$("email").value.trim(),password=$("password").value;
+    if(!email||!password)return status("Preencha e-mail e senha.",true);
+    status("Entrando...");
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)return status(error.message,true);
+    await startSession(data.session);
+  };
+  $("signUp").onclick=async()=>{
+    const email=$("email").value.trim(),password=$("password").value;
+    if(!email||password.length<6)return status("Informe um e-mail e uma senha com pelo menos 6 caracteres.",true);
+    status("Criando sua conta...");
+    const {data,error}=await db.auth.signUp({email,password});
+    if(error)return status(error.message,true);
+    if(!data.session)return status("Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.");
+    await startSession(data.session);
+  };
+  $("logout").onclick=async()=>{await db.auth.signOut();user=null;currentConversation=null;$("authScreen").classList.remove("hidden");$("history").innerHTML="";showWelcome();};
+  $("newChat").onclick=()=>{currentConversation=null;showWelcome();refreshHistory().catch(console.error);};
+  $("send").onclick=sendMessage;
+  $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  $("input").addEventListener("input",()=>{$("input").style.height="auto";$("input").style.height=Math.min($("input").scrollHeight,120)+"px";});
+  $("fileInput").onchange=e=>{selectedFile=e.target.files[0]||null;$("fileName").textContent=selectedFile?"Selecionado: "+selectedFile.name:"";};
+  $("messages").addEventListener("click",e=>{const btn=e.target.closest("[data-prompt]");if(btn){$("input").value=btn.dataset.prompt;sendMessage();}});
+  db.auth.onAuthStateChange((_event,session)=>{startSession(session).catch(console.error);});
+  db.auth.getSession().then(({data,error})=>{if(error)status(error.message,true);else startSession(data.session);}).catch(e=>status(e.message,true));
+})();
 </script>
 </body>
 </html>
